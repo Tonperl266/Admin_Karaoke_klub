@@ -1,9 +1,8 @@
 using Microsoft.Data.SqlClient;
-using System.Data;
 
 namespace Admin_Karaoke_klub
 {
-    public class BookingForm : Form
+    public class BookingForm : StyledForm
     {
         private ComboBox cmbRoom = null!;
         private TextBox txtClient = null!, txtPhone = null!;
@@ -18,56 +17,42 @@ namespace Admin_Karaoke_klub
         private void LoadRooms()
         {
             var dt = Database.ExecuteQuery("SELECT RoomId, RoomName FROM Rooms ORDER BY RoomName");
-            cmbRoom.DataSource = dt;
+            cmbRoom.DataSource    = dt;
             cmbRoom.DisplayMember = "RoomName";
-            cmbRoom.ValueMember = "RoomId";
+            cmbRoom.ValueMember   = "RoomId";
         }
 
         private void BuildUI()
         {
-            Text = "Новая запись";
-            ClientSize = new System.Drawing.Size(380, 280);
-            StartPosition = FormStartPosition.CenterParent;
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            MaximizeBox = false;
+            Text       = "Новая запись";
+            ClientSize = new Size(390, 300);
 
-            int y = 15, gap = 45;
+            int lx = 15, fx = 130, fw = 235, y = 18, gap = 44;
 
-            cmbRoom = AddField("Комната:", y); y += gap;
-            txtClient = (TextBox)AddField("Клиент:", y); y += gap;
-            txtPhone = (TextBox)AddField("Телефон:", y); y += gap;
+            MakeLabel("Комната:", lx, y);
+            cmbRoom = MakeCombo(fx, y, fw, []);
+            y += gap;
 
-            AddLabel("Начало:", y);
-            dtpStart = new DateTimePicker { Format = DateTimePickerFormat.Custom, CustomFormat = "dd.MM.yyyy HH:mm", ShowUpDown = true, Location = new System.Drawing.Point(120, y), Size = new System.Drawing.Size(230, 25), Value = DateTime.Now };
-            Controls.Add(dtpStart); y += gap;
+            MakeLabel("Клиент:",  lx, y); txtClient = MakeTextBox(fx, y, fw); y += gap;
+            MakeLabel("Телефон:", lx, y); txtPhone  = MakeTextBox(fx, y, fw); y += gap;
 
-            AddLabel("Конец:", y);
-            dtpEnd = new DateTimePicker { Format = DateTimePickerFormat.Custom, CustomFormat = "dd.MM.yyyy HH:mm", ShowUpDown = true, Location = new System.Drawing.Point(120, y), Size = new System.Drawing.Size(230, 25), Value = DateTime.Now.AddHours(2) };
-            Controls.Add(dtpEnd); y += gap;
+            MakeLabel("Начало:", lx, y);
+            dtpStart = MakeDatePicker(fx, y, fw, "dd.MM.yyyy HH:mm");
+            dtpStart.ShowUpDown = true;
+            dtpStart.Value = DateTime.Now;
+            y += gap;
 
-            var btnOk = new Button { Text = "Сохранить", DialogResult = DialogResult.None, Location = new System.Drawing.Point(120, y), Size = new System.Drawing.Size(100, 30), BackColor = Color.SeaGreen, ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
-            btnOk.FlatAppearance.BorderSize = 0;
-            btnOk.Click += BtnOk_Click;
+            MakeLabel("Конец:", lx, y);
+            dtpEnd = MakeDatePicker(fx, y, fw, "dd.MM.yyyy HH:mm");
+            dtpEnd.ShowUpDown = true;
+            dtpEnd.Value = DateTime.Now.AddHours(2);
+            y += gap;
 
-            var btnCancel = new Button { Text = "Отмена", DialogResult = DialogResult.Cancel, Location = new System.Drawing.Point(235, y), Size = new System.Drawing.Size(100, 30), FlatStyle = FlatStyle.Flat };
-            Controls.AddRange([btnOk, btnCancel]);
-        }
+            AddSeparator(y - 6);
 
-        private void AddLabel(string text, int y) =>
-            Controls.Add(new Label { Text = text, Location = new System.Drawing.Point(15, y + 3), AutoSize = true });
-
-        private dynamic AddField(string label, int y)
-        {
-            AddLabel(label, y);
-            if (label.StartsWith("Комната"))
-            {
-                cmbRoom = new ComboBox { Location = new System.Drawing.Point(120, y), Size = new System.Drawing.Size(230, 25), DropDownStyle = ComboBoxStyle.DropDownList };
-                Controls.Add(cmbRoom);
-                return cmbRoom;
-            }
-            var tb = new TextBox { Location = new System.Drawing.Point(120, y), Size = new System.Drawing.Size(230, 25) };
-            Controls.Add(tb);
-            return tb;
+            var btnOk     = MakeSaveButton(fx, y);
+            var btnCancel = MakeCancelButton(fx + 120, y);
+            btnOk.Click  += BtnOk_Click;
         }
 
         private void BtnOk_Click(object? sender, EventArgs e)
@@ -77,13 +62,12 @@ namespace Admin_Karaoke_klub
 
             Database.ExecuteNonQuery(
                 "INSERT INTO Bookings (RoomId,ClientName,Phone,StartTime,EndTime,Status) VALUES (@r,@c,@p,@s,@e,N'Активна')",
-                [
-                    new SqlParameter("@r", cmbRoom.SelectedValue!),
-                    new SqlParameter("@c", txtClient.Text.Trim()),
-                    new SqlParameter("@p", txtPhone.Text.Trim()),
-                    new SqlParameter("@s", dtpStart.Value),
-                    new SqlParameter("@e", dtpEnd.Value)
-                ]);
+                [new SqlParameter("@r", cmbRoom.SelectedValue!),
+                 new SqlParameter("@c", txtClient.Text.Trim()),
+                 new SqlParameter("@p", txtPhone.Text.Trim()),
+                 new SqlParameter("@s", dtpStart.Value),
+                 new SqlParameter("@e", dtpEnd.Value)]);
+
             DialogResult = DialogResult.OK;
             Close();
         }

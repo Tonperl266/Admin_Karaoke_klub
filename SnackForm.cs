@@ -2,10 +2,10 @@ using Microsoft.Data.SqlClient;
 
 namespace Admin_Karaoke_klub
 {
-    public class SnackForm : Form
+    public class SnackForm : StyledForm
     {
         private readonly int _id;
-        private TextBox txtName = null!, txtUnit = null!, txtQty = null!, txtPrice = null!;
+        private TextBox txtName = null!, txtQty = null!, txtUnit = null!, txtPrice = null!;
 
         public SnackForm(int id = 0)
         {
@@ -28,38 +28,30 @@ namespace Admin_Karaoke_klub
 
         private void BuildUI()
         {
-            Text = _id == 0 ? "Добавить закуску" : "Редактировать закуску";
-            ClientSize = new System.Drawing.Size(340, 230);
-            StartPosition = FormStartPosition.CenterParent;
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            MaximizeBox = false;
+            Text       = _id == 0 ? "Добавить закуску" : "Редактировать закуску";
+            ClientSize = new Size(360, 248);
 
-            int y = 15, gap = 42;
-            txtName  = AddField("Название:",    y); y += gap;
-            txtQty   = AddField("Количество:",  y); y += gap;
-            txtUnit  = AddField("Ед. изм.:",    y); y += gap;
-            txtPrice = AddField("Цена (руб.):", y); y += gap;
+            int lx = 15, fx = 140, fw = 195, y = 18, gap = 44;
 
-            var btnOk = new Button { Text = "Сохранить", Location = new System.Drawing.Point(100, y), Size = new System.Drawing.Size(100, 30), BackColor = Color.SeaGreen, ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
-            btnOk.FlatAppearance.BorderSize = 0;
-            btnOk.Click += BtnOk_Click;
-            var btnCancel = new Button { Text = "Отмена", DialogResult = DialogResult.Cancel, Location = new System.Drawing.Point(215, y), Size = new System.Drawing.Size(100, 30), FlatStyle = FlatStyle.Flat };
-            Controls.AddRange([btnOk, btnCancel]);
-        }
+            MakeLabel("Название:",    lx, y); txtName  = MakeTextBox(fx, y, fw); y += gap;
+            MakeLabel("Количество:",  lx, y); txtQty   = MakeTextBox(fx, y, 90); y += gap;
+            MakeLabel("Ед. изм.:",    lx, y); txtUnit  = MakeTextBox(fx, y, 90); y += gap;
+            MakeLabel("Цена (руб.):", lx, y); txtPrice = MakeTextBox(fx, y, 90); y += gap;
 
-        private TextBox AddField(string label, int y)
-        {
-            Controls.Add(new Label { Text = label, Location = new System.Drawing.Point(15, y + 3), AutoSize = true });
-            var tb = new TextBox { Location = new System.Drawing.Point(130, y), Size = new System.Drawing.Size(185, 25) };
-            Controls.Add(tb);
-            return tb;
+            AddSeparator(y - 6);
+
+            var btnOk     = MakeSaveButton(fx, y);
+            var btnCancel = MakeCancelButton(fx + 120, y);
+            btnOk.Click  += BtnOk_Click;
         }
 
         private void BtnOk_Click(object? sender, EventArgs e)
         {
             if (string.IsNullOrWhiteSpace(txtName.Text)) { MessageBox.Show("Введите название."); return; }
             if (!int.TryParse(txtQty.Text, out int qty)) { MessageBox.Show("Количество должно быть числом."); return; }
-            if (!decimal.TryParse(txtPrice.Text.Replace(',', '.'), System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out decimal price))
+            if (!decimal.TryParse(txtPrice.Text.Replace(',', '.'),
+                System.Globalization.NumberStyles.Any,
+                System.Globalization.CultureInfo.InvariantCulture, out decimal price))
             { MessageBox.Show("Цена должна быть числом."); return; }
 
             if (_id == 0)

@@ -36,18 +36,25 @@
             pnlHeader.Paint += (s, e) => e.Graphics.DrawLine(new System.Drawing.Pen(Border, 1),
                 0, pnlHeader.Height - 1, pnlHeader.Width, pnlHeader.Height - 1);
 
-            // анимация сакуры + заголовок рисуются внутри контрола
+            btnRefresh = MakeButton("↻  Обновить", 1055, 14, 120);
+            btnRefresh.Click += btnRefresh_Click;
+
+            btnMobile = MakeButton("📱  Мобильный", 920, 14, 125);
+            btnMobile.Click += (_, _) => new MobileForm().Show();
+
+            // кнопки добавляем ДО сакуры — они окажутся поверх неё
+            pnlHeader.Controls.Add(btnRefresh);
+            pnlHeader.Controls.Add(btnMobile);
+
+            // сакура поверх фона, но под кнопками (добавляем последней и отправляем назад)
             var sakura = new SakuraControl
             {
                 Location = new System.Drawing.Point(0, 0),
                 Size     = new System.Drawing.Size(1200, 60),
                 Anchor   = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top | AnchorStyles.Bottom
             };
-
-            btnRefresh = MakeButton("↻  Обновить", 1055, 14, 120);
-            btnRefresh.Click += btnRefresh_Click;
             pnlHeader.Controls.Add(sakura);
-            pnlHeader.Controls.Add(btnRefresh);
+            sakura.SendToBack();
 
             // ── TabControl ──────────────────────────────────────────────────
             var tabs = new GlowTabControl
@@ -329,6 +336,7 @@
 
         // ── Controls ────────────────────────────────────────────────────────
         private Button btnRefresh = null!;
+        private Button btnMobile  = null!;
 
         private DataGridView dgvRooms = null!;
         private Label lblRoomsCount = null!;
